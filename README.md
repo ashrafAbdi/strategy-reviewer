@@ -107,13 +107,12 @@ unrankable windows.
 
 ### Backend
 
-There is no root `requirements.txt` or `pyproject.toml`. Create an environment
-and install the backend and test packages directly:
+Install the pinned backend and test dependencies from `requirements.txt`:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install fastapi uvicorn pydantic pytest httpx
+pip install -r requirements.txt
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
