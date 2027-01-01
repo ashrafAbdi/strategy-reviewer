@@ -1,0 +1,22 @@
+# Render Blueprint for the Strategy Reviewer API on the free plan.
+#
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repository.
+# Then set STRATEGY_REVIEWER_CORS_ORIGINS to the deployed frontend origin.
+#
+# The free plan has no persistent disk, so backtest history resets whenever the
+# service restarts or spins down after inactivity. Use the Compose stack in
+# DEPLOY.md when you need history to survive.
+services:
+  - type: web
+    name: strategy-reviewer-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: STRATEGY_REVIEWER_DB
+        value: /data/strategy_reviewer.db
+      - key: STRATEGY_REVIEWER_CORS_ORIGINS
+        sync: false

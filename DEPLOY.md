@@ -101,6 +101,48 @@ Set `STRATEGY_REVIEWER_CORS_ORIGINS=https://app.example.com` on the backend. Wit
 this layout the API must also be reachable over HTTPS and the SQLite volume must
 be on persistent storage; ephemeral filesystems lose run history on redeploy.
 
+## Free deployment (no cost)
+
+Two zero-cost paths exist. Both avoid paid hosting entirely.
+
+### Option 1: Render (API) + Vercel (frontend)
+
+No credit card, about ten minutes, no domain needed — each platform issues an
+HTTPS subdomain.
+
+1. On [Render](https://render.com), choose **New -> Blueprint**, point it at this
+   repository. `render.yaml` provisions the API as a free Docker web service.
+2. Note the API URL, for example `https://strategy-reviewer-api.onrender.com`.
+3. On [Vercel](https://vercel.com), **Add New -> Project**, import the repository
+   and set **Root Directory** to `frontend`. Add the environment variable
+   `NEXT_PUBLIC_API_BASE_URL` with the API URL from step 2, then deploy.
+4. Back on Render, set `STRATEGY_REVIEWER_CORS_ORIGINS` to the Vercel URL, for
+   example `https://strategy-reviewer.vercel.app`, and redeploy.
+
+Free-tier trade-offs, both worth knowing before you show this to anyone:
+
+- The Render service **spins down after about 15 minutes of inactivity**, so the
+  first request afterwards takes 30-60 seconds to wake up.
+- The free plan has **no persistent disk**. Backtest history resets whenever the
+  service restarts. The deterministic review still works — only `/history` is
+  affected.
+
+### Option 2: Oracle Cloud Always Free (keeps everything)
+
+Oracle's *Always Free* tier includes an Ampere or AMD VM that runs this Compose
+stack indefinitely at no charge. Oracle asks for a card for identity
+verification but does not bill the free shapes.
+
+1. Create an *Always Free* VM with Ubuntu 24.04, open ports 80 and 443 in the
+   VCN security list, and install Docker.
+2. Get a free hostname: either a `duckdns.org` subdomain or the wildcard-DNS
+   address `YOUR_VM_PUBLIC_IP.sslip.io`, which Let's Encrypt will certify.
+3. Clone the repository on the VM and run the steps in *First deploy* above with
+   `DOMAIN` set to that hostname and a public frontend URL of
+   `NEXT_PUBLIC_API_BASE_URL=/api`.
+
+This path keeps the SQLite history and needs no Vercel or Render account.
+
 ## Local verification without a domain
 
 The stack can be exercised locally with plain HTTP by overriding the Caddy site
