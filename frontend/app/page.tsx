@@ -8,6 +8,13 @@ import {
   useState,
 } from "react";
 
+// Base URL of the Strategy Reviewer API. Set NEXT_PUBLIC_API_BASE_URL when the
+// backend is not running on the local development host. A trailing slash is
+// stripped so callers can always interpolate `${API_BASE_URL}/path`.
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
 type MetricValue = number | null;
 type Strategy = "sma_cross" | "rsi_reversion" | "breakout";
 
@@ -427,7 +434,7 @@ function makePolyline(values: number[]): string {
 }
 
 async function fetchHistory(): Promise<HistoryRun[]> {
-  const response = await fetch("http://127.0.0.1:8000/history?limit=20");
+  const response = await fetch(`${API_BASE_URL}/history?limit=20`);
   if (!response.ok) {
     throw new Error(`History request failed (${response.status}).`);
   }
@@ -576,7 +583,7 @@ export default function Home() {
 
     setLoading(true);
     try {
-      const response = await fetch("http://127.0.0.1:8000/backtest", {
+      const response = await fetch(`${API_BASE_URL}/backtest`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -669,7 +676,7 @@ export default function Home() {
 
     setWalkLoading(true);
     try {
-      const response = await fetch("http://127.0.0.1:8000/walk-forward", {
+      const response = await fetch(`${API_BASE_URL}/walk-forward`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -753,7 +760,7 @@ export default function Home() {
         </div>
         <div className="api-status">
           <span className="status-dot" />
-          API <code>127.0.0.1:8000</code>
+          API <code>{API_BASE_URL}</code>
         </div>
       </header>
 

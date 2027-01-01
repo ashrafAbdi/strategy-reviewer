@@ -33,9 +33,26 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def _allowed_origins() -> list[str]:
+    """Browser origins allowed to call the API.
+
+    Defaults to the local Next.js development server. Deployments set
+    STRATEGY_REVIEWER_CORS_ORIGINS to a comma-separated list of origins, for
+    example "https://strategy-reviewer.example.com".
+    """
+    configured = os.environ.get("STRATEGY_REVIEWER_CORS_ORIGINS")
+    if not configured:
+        return ["http://localhost:3000", "http://127.0.0.1:3000"]
+    return [
+        origin.strip().rstrip("/")
+        for origin in configured.split(",")
+        if origin.strip()
+    ]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=_allowed_origins(),
     allow_methods=["*"],
     allow_headers=["*"],
 )

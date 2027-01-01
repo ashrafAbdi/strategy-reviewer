@@ -124,8 +124,18 @@ npm install
 npm run dev
 ```
 
-The frontend uses `http://127.0.0.1:8000` for the backend. In `frontend/`, run
-`npm run build` for a production build or `npm run lint` for ESLint.
+### Docker
+
+`docker compose up -d --build` runs the API, the frontend, and a Caddy reverse
+proxy that serves both on one HTTPS domain. See `DEPLOY.md` for the required
+`DOMAIN` and `ACME_EMAIL` variables and the full deployment walkthrough.
+
+The frontend calls the backend at `NEXT_PUBLIC_API_BASE_URL`, falling back to
+`http://127.0.0.1:8000` when it is unset. Copy `frontend/.env.example` to
+`frontend/.env.local` and set `NEXT_PUBLIC_API_BASE_URL` to the public backend URL
+when the two services are not on the same host. This value is inlined at build
+time, so rebuild after changing it. In `frontend/`, run `npm run build` for a
+production build or `npm run lint` for ESLint.
 
 ## Testing
 
@@ -156,8 +166,18 @@ Test files:
 ## Environment variables
 
 `STRATEGY_REVIEWER_DB` optionally sets the SQLite database path. If unset, the
-application uses `strategy_reviewer.db` in the project root. No other
-application-specific environment variables are read by the backend or frontend.
+application uses `strategy_reviewer.db` in the project root.
+
+`STRATEGY_REVIEWER_CORS_ORIGINS` optionally sets the browser origins allowed to
+call the API, as a comma-separated list. It defaults to
+`http://localhost:3000,http://127.0.0.1:3000`. A deployment must list its public
+frontend origin, for example `https://strategy-reviewer.example.com`.
+
+`NEXT_PUBLIC_API_BASE_URL` sets the backend URL the browser calls. It defaults to
+`http://127.0.0.1:8000`.
+
+Both example files are tracked: `.env.example` for the backend and
+`frontend/.env.example` for the frontend.
 
 ## Sample data
 

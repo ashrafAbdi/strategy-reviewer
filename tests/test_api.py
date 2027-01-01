@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.main import app
+from app.main import _allowed_origins, app
 from app.models import BacktestRequest, WalkForwardRequest
 from app.storage import init_db, list_runs
 from tests.helpers import make_passing_prices
@@ -637,3 +637,24 @@ def test_walk_forward_json_has_no_infinity_or_nan():
     assert response.status_code == 200
     assert "Infinity" not in response.text
     assert "NaN" not in response.text
+
+
+def test_allowed_origins_defaults_to_local_dev_servers(monkeypatch):
+    monkeypatch.delenv("STRATEGY_REVIEWER_CORS_ORIGINS", raising=False)
+
+    assert _allowed_origins() == [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
+
+def test_allowed_origins_parses_configured_list(monkeypatch):
+    monkeypatch.setenv(
+        "STRATEGY_REVIEWER_CORS_ORIGINS",
+        " https://strategy-reviewer.example.com/ , https://www.example.com ,, ",
+    )
+
+    assert _allowed_origins() == [
+        "https://strategy-reviewer.example.com",
+        "https://www.example.com",
+    ]

@@ -1,0 +1,29 @@
+# Single-host deployment: Caddy terminates TLS and serves both apps on one domain.
+#   https://DOMAIN/      -> Next.js frontend
+#   https://DOMAIN/api/* -> FastAPI backend (/api prefix stripped)
+#
+# Caddy obtains and renews the Let's Encrypt certificate automatically, which
+# requires DOMAIN to resolve to this host and ports 80/443 to be reachable.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The backend routes are unversioned (/backtest, /history), so the /api
+	# prefix is stripped before proxying.
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
